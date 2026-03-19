@@ -1,0 +1,454 @@
+/* ==================== GLOBAL STYLES ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Arial', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Floating particles background */
+body::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 80% 70%, rgba(255, 100, 100, 0.1) 0%, transparent 20%);
+    pointer-events: none;
+}
+
+/* ==================== MAIN CONTAINER ==================== */
+.game-container {
+    width: 900px;
+    max-width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 40px;
+    padding: 25px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 0 2px rgba(255, 215, 0, 0.1) inset;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    z-index: 10;
+}
+
+/* ==================== HEADER ==================== */
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.title {
+    font-size: 3.5em;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin: 0;
+    position: relative;
+    display: inline-block;
+}
+
+/* Ninja text effect */
+.title span.ninja-emoji {
+    font-size: 1.2em;
+    filter: drop-shadow(0 0 10px #ff0000);
+    animation: ninjaGlow 2s ease-in-out infinite;
+}
+
+.title span.fruit-emoji {
+    font-size: 1.2em;
+    filter: drop-shadow(0 0 10px #ffaa00);
+    animation: fruitGlow 2s ease-in-out infinite 0.5s;
+}
+
+/* Gradient text */
+.title {
+    background: linear-gradient(135deg, #fff 0%, #ffd700 50%, #ff6b6b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+}
+
+.subtitle {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1.1em;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 5px;
+}
+
+/* ==================== SCORE BOARD ==================== */
+.score-board {
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 60px;
+    padding: 15px 30px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+.score-item {
+    text-align: center;
+    position: relative;
+}
+
+.score-label {
+    display: block;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9em;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.score-value, .lives-value {
+    font-size: 2.5em;
+    font-weight: 800;
+    color: #ffd700;
+    text-shadow: 0 0 20px #ffd700;
+}
+
+.lives-value {
+    color: #ff6b6b;
+    text-shadow: 0 0 20px #ff6b6b;
+}
+
+.combo-display {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    padding: 5px 15px;
+    border-radius: 30px;
+    animation: comboPop 0.3s ease-out;
+}
+
+.combo-value {
+    font-size: 2em;
+    font-weight: 900;
+    color: #000;
+}
+
+.combo-label {
+    font-size: 0.9em;
+    color: #000;
+    margin-left: 5px;
+}
+
+/* ==================== CANVAS WRAPPER ==================== */
+.canvas-wrapper {
+    position: relative;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    margin-bottom: 20px;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #87CEEB;
+    cursor: none;
+}
+
+/* Slice overlay effect */
+.slice-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--x) var(--y), 
+                               rgba(255, 255, 255, 0.2) 0%, 
+                               transparent 50%);
+    opacity: 0;
+    transition: opacity 0.1s;
+}
+
+/* Power-ups container */
+.power-ups {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.power-up {
+    background: linear-gradient(135deg, #4a90e2, #357abd);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9em;
+    letter-spacing: 1px;
+    box-shadow: 0 0 20px #4a90e2;
+    animation: powerUpPulse 1s ease-in-out infinite;
+}
+
+/* ==================== GAME FOOTER ==================== */
+.game-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* Instructions */
+.instructions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 12px 20px;
+    border-radius: 40px;
+    backdrop-filter: blur(5px);
+}
+
+.instruction-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.95em;
+}
+
+.instruction-icon {
+    font-size: 1.2em;
+}
+
+/* Buttons */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.restart-btn, .sound-btn {
+    background: linear-gradient(135deg, #ff6b6b, #ff4757);
+    border: none;
+    padding: 12px 30px;
+    border-radius: 40px;
+    color: white;
+    font-weight: bold;
+    font-size: 1.1em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3);
+}
+
+.sound-btn {
+    padding: 12px 20px;
+}
+
+.restart-btn:hover, .sound-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px rgba(255, 71, 87, 0.4);
+}
+
+.restart-btn:active, .sound-btn:active {
+    transform: translateY(0);
+}
+
+.btn-icon {
+    font-size: 1.2em;
+}
+
+/* ==================== STATS BAR ==================== */
+.stats-bar {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 30px;
+    backdrop-filter: blur(5px);
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-label {
+    display: block;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8em;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    color: white;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+/* ==================== MODAL ==================== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    padding: 40px;
+    border-radius: 30px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    animation: modalPop 0.3s ease-out;
+}
+
+.modal-title {
+    font-size: 3em;
+    font-weight: 900;
+    color: #ff6b6b;
+    text-shadow: 0 0 30px #ff6b6b;
+    margin-bottom: 20px;
+}
+
+.modal-stats {
+    margin: 30px 0;
+}
+
+.modal-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 1.2em;
+}
+
+.modal-score, .modal-combo, .modal-fruits {
+    color: #ffd700;
+    font-weight: bold;
+    font-size: 1.3em;
+}
+
+.modal-btn {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    border: none;
+    padding: 15px 40px;
+    border-radius: 40px;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #000;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 20px;
+}
+
+.modal-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px #ffd700;
+}
+
+/* ==================== ANIMATIONS ==================== */
+@keyframes ninjaGlow {
+    0%, 100% { filter: drop-shadow(0 0 10px #ff0000); }
+    50% { filter: drop-shadow(0 0 20px #ff0000); }
+}
+
+@keyframes fruitGlow {
+    0%, 100% { filter: drop-shadow(0 0 10px #ffaa00); }
+    50% { filter: drop-shadow(0 0 20px #ffaa00); }
+}
+
+@keyframes comboPop {
+    0% { transform: scale(0.8); opacity: 0; }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes powerUpPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes modalPop {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ==================== RESPONSIVE DESIGN ==================== */
+@media (max-width: 600px) {
+    .game-container {
+        padding: 15px;
+    }
+    
+    .title {
+        font-size: 2.5em;
+    }
+    
+    .score-board {
+        padding: 10px 15px;
+    }
+    
+    .score-value, .lives-value {
+        font-size: 2em;
+    }
+    
+    .instructions {
+        gap: 10px;
+        padding: 10px 15px;
+    }
+    
+    .instruction-item {
+        font-size: 0.8em;
+    }
+    
+    .restart-btn {
+        padding: 10px 20px;
+    }
+    
+    .stats-bar {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+/* ==================== CUSTOM SCROLLBAR ==================== */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a1a2e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #ffd700, #ff6b6b);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #ff6b6b, #ffd700);
+}
